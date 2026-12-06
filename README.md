@@ -55,7 +55,7 @@ VRAM decides which profile applies; see the hardware‑specific files for model 
 - Install Ollama from https://ollama.com/download.
 - Pull models for your GPU VRAM (see 12GB.md or 8GB.md).
 - Verify with `ollama list`.
-- Install the **Ollama VS Code extension** (`Ollama.ollama`) — Extensions view → search **Ollama** → Install. It adds a native Ollama panel in the activity bar and, importantly, makes the **Ollama** API provider available inside Cline's settings so you can point to it and choose from the Ollama model list.
+- Install the **Ollama VS Code extension** (`Ollama.ollama`) — Extensions view → search **Ollama** → Install. It adds a native Ollama panel in the activity bar and, importantly, makes the **Ollama** API provider available inside Cline's settings so you can point it at `ornith-1.5:35b`.
 
 ### 2. Continue extension in VS Code
 
@@ -93,7 +93,7 @@ Type a few lines in a `.py`/`.ts` file and press `Tab` — Continue should compl
 2. Open Cline — click the Cline icon in the activity bar, or `Ctrl`+`Shift`+`P` → _Cline: Open in New Tab_.
 3. Click the **settings gear** (bottom of the Cline sidebar) → **API Provider** → **Ollama**.
 4. **Base URL** defaults to `http://localhost:11434` — leave it unless you changed Ollama's port.
-5. **Model Id** → type the exact tag from `ollama list`, e.g. `mimo-v2.6:9b` (fast chat) or the code model from
+5. **Model Id** → type the exact tag from `ollama list`, e.g. `ornith-1.5:35b` (chat) or the code model from
    your [hardware profile](12GB.md). Cline can also fetch the list from `http://localhost:11434/api/tags`.
 6. Enable **Use Compact Prompt** (Settings → Features) — smaller context, much faster replies on a local model.
 7. Click **Done**.
@@ -113,7 +113,7 @@ DeepSeek-Coder-V2 with one:
 ```
 
 That `{{- if .Suffix }}` branch is the whole point. Continue sends _prefix + suffix_ and gets back only the middle,
-so the model completes the line you are on. A model without FIM — the chat model, `mimo-v2.6:9b` — has a bare
+so the model completes the line you are on. A model without FIM — the chat model, `ornith-1.5:35b` — has a bare
 `{{ .Prompt }}` template with no `.Suffix`, so Continue falls back to pasting a raw `<|fim_prefix|>…<|fim_middle|>` prompt
 and the model continues _past_ the insertion point into unrelated prose. Fine for chat, useless for tab completion.
 
@@ -187,7 +187,7 @@ applies multi-file edits with checkpoints. Continue handles autocomplete; Cline 
 2. Open Cline — click the Cline icon in the activity bar, or `Ctrl`+`Shift`+`P` → _Cline: Open in New Tab_.
 3. Click the **settings gear** (bottom of the Cline sidebar) → **API Provider** → **Ollama**.
 4. **Base URL** defaults to `http://localhost:11434` — leave it unless you changed Ollama's port.
-5. **Model Id** → type the exact tag from `ollama list`, e.g. `mimo-v2.6:9b` (fast chat) or the code model from
+5. **Model Id** → type the exact tag from `ollama list`, e.g. `ornith-1.5:35b` (chat) or the code model from
    your [hardware profile](12GB.md). Cline can also fetch the list from `http://localhost:11434/api/tags`.
 6. Enable **Use Compact Prompt** (Settings → Features) — smaller context, much faster replies on a local model.
 7. Click **Done**.
@@ -208,7 +208,7 @@ curl.exe http://localhost:11434/api/tags
 - Cline asks before running terminal commands; auto‑approve per‑command or per‑tool as you get comfortable.
 - `Ctrl`+`'` adds the current selection to the chat, or jumps to the chat input when nothing is selected.
 
-Point Cline at `ollama/mimo-v2.6:9b` for everything conversational, including edits. It holds the `chat`, `edit` and
+Point Cline at `ornith-1.5:35b` for everything conversational, including edits. It holds the `chat`, `edit` and
 `apply` roles in `config.yaml` — the local chat model of record. For planning, a large `glm-5.3-flash:cloud` via Ollama
 is a good off-card option when you'd rather not load another local model; see *Ollama Cloud Models* below.
 `deepseek-coder-v2:16b` keeps only `autocomplete`, where its native FIM template is the only thing that matters.
@@ -260,13 +260,19 @@ Cline can utilize many providers, including cloud-based models and those run loc
 | `mistral-large-4` | 1M | Complex reasoning, multilingual tasks, advanced code generation. | Input: $0.68<br>Cached: $0.07<br>Output: $2.09<br>(Off-peak pricing applies) | [Mistral Console](https://console.mistral.ai/registration/) |
 
 
-### Free Alternatives
+### Free Options and Ollama Cloud
 
-If you prefer not to use a paid API key, there are a few free options:
+If you prefer not to use a paid API key, the free options are local: every model you pull and run through Ollama on
+your own machine costs nothing beyond the electricity it draws (see [`12GB.md`](12GB.md) / [`8GB.md`](8GB.md)), and
+the Cline Free promotions further down cost nothing either. Ollama Cloud models, by contrast, are paid — see the
+heading below.
 
-#### Ollama Cloud Models (Free Tier + Pay-As-You-Go)
+#### Ollama Cloud Models (paid — no free tier)
 
-Ollama Cloud provides a free tier with starter usage credits. Once those credits are exhausted, requests draw from purchased usage credits (pay-as-you-go). **Free accounts include 1 concurrent request.** To initialize a cloud model, run it once in your terminal:
+Ollama Cloud **is no longer free**: there is no free plan, no monthly usage credits and no "free-eligible" models.
+Every cloud request draws on purchased usage credits (pay-as-you-go), so treat these models as a paid layer — reach
+for them for speed, large context or multimodal input, not to avoid paying. To initialize a cloud model, run it once
+in your terminal:
 
 ```powershell
 ollama run gemma4:cloud
@@ -280,10 +286,10 @@ ollama run nemotron-3-ultra:cloud
 
 After running, the model will be available for selection in Cline (Provider: `Ollama`, Model ID: e.g., `gemma4:cloud`).
 
-| Model ID | Context Window | Best For | Cost (per 1M tokens) — Free credits used first, then real money | How to Call |
+| Model ID | Context Window | Best For | Cost (per 1M tokens) | How to Call |
 | --- | --- | --- | --- | --- |
 | `gemma4:cloud` (or `gemma3:cloud`) | 128K | General-purpose chat, multimodal (text + images), summarization, reasoning. Good default for everyday coding questions. | Input: $0.14<br>Cached: $0.05<br>Output: $0.40 | `ollama run gemma4:cloud` |
-| `glm-5.3-flash:cloud` | 1M | Cheap, fast — planning, chat, small edits; 18B active MoE, natively multimodal. The off-card fallback for the local `mimo-v2.6:9b` when you'd rather not load another model. <br>Not eligible for use with free usage credits. | Input: $0.15<br>Cached: $0.03<br>Output: $0.50 | `ollama run glm-5.3-flash:cloud` |
+| `glm-5.3-flash:cloud` | 1M | Cheap, fast — planning, chat, small edits; 18B active MoE, natively multimodal. The off-card fallback for the local `ornith-1.5:35b` when you'd rather not load another model. | Input: $0.15<br>Cached: $0.03<br>Output: $0.50 | `ollama run glm-5.3-flash:cloud` |
 | `gpt-oss:20b-cloud` | 128K | Agentic tasks, function calling, web browsing, python tool calls, structured outputs. Lower latency, good for specialized/local use-cases. Configurable reasoning effort (low/medium/high). | Input: $0.07<br>Cached: $0.035<br>Output: $0.30 | `ollama run gpt-oss:20b-cloud` |
 | `gpt-oss:120b-cloud` | 128K | Complex reasoning, agentic workflows, higher quality outputs. Full chain-of-thought access for debugging. Apache 2.0 license. | Input: $0.15<br>Cached: $0.014<br>Output: $0.60 | `ollama run gpt-oss:120b-cloud` |
 | `nemotron-3-nano:30b-cloud` | 1M | Efficient agentic tasks, long-context reasoning + non-reasoning unified model. Hybrid MoE (3.5B active / 30B total). Good for coding agents, IT automation. | Input: $0.06<br>Output: $0.24 | `ollama run nemotron-3-nano:30b-cloud` |
@@ -291,7 +297,7 @@ After running, the model will be available for selection in Cline (Provider: `Ol
 | `nemotron-3-ultra:cloud` | 256K (1M effective) | Long-running agent workflows, deep research, complex enterprise workflows across hundreds of steps. 55B active / 550B total. Best for agent orchestration, coding agents. | Input: $0.10<br>Cached: $0.10<br>Output: $3.00 | `ollama run nemotron-3-ultra:cloud` |
 
 > **Notes on Ollama Cloud pricing:**
-> - **Free tier:** Starter usage credits included (resets monthly from sign-up date). Only a subset of "starter models" available on Free plan.
+> - **No free tier:** there is no free plan and no monthly free credits any more; every request is billed from purchased usage credits.
 > - **Pro ($20/mo):** $60 usage credits/month, access to larger pro models, 3 concurrent requests.
 > - **Max ($100/mo):** $300 usage credits/month, early access to newest models, 10 concurrent requests.
 > - **Off-peak pricing** (outside 12:00–18:00 UTC weekdays, all day weekends) applies to some models.
@@ -377,7 +383,7 @@ Yes, but tab completion will be slow — expect seconds instead of milliseconds.
 the note in [`12GB.md`](12GB.md).
 
 **Why not use one model for everything?**
-Autocomplete requires a model with a native FIM (Fill-in-the-Middle) template, so the locally installed `deepseek-coder-v2:16b` (or `qwen2.5-coder:7b` on an 8 GB card, where the 16 B does not fit) is dedicated to that role via Continue. For everything else—chat, planning, `edit`, and `apply`.
+Autocomplete requires a model with a native FIM (Fill-in-the-Middle) template, so the locally installed `deepseek-coder-v2:16b` (or `qwen2.5-coder:7b` on an 8 GB card, where the 16 B does not fit) is dedicated to that role via Continue. For everything else — chat, planning, `edit`, and `apply` — use `ornith-1.5:35b`.
 
 **How do I add a model?**
 Depends whether it is a local or a cloud model.

@@ -26,11 +26,11 @@ models:
   # deepseek-coder-v2:16b is DeepSeek-Coder-V2-Lite-Instruct: a MoE
   # (deepseek2 architecture, 15.7B total / ~2.4B active, Q4_0, 8.9 GB
   # on disk).
-  # contextLength 8192: measured on the 12 GB RTX 5070, the model loads
-  # at ~11 GB and keeps ~91% on the GPU (~9% spills to CPU) with other
-  # apps open, because its KV cache is much larger per token than
-  # Qwen2.5-Coder's. Close other GPU apps for 100% GPU, or drop this to
-  # 4096 (measured 10 GB, 100% GPU).
+  # contextLength 6144: at 8192 this model measured ~11 GB loaded and
+  # ~91% on the GPU (~9% spilling to CPU) with other apps open, because
+  # its KV cache is much larger per token than Qwen2.5-Coder's; 6144
+  # keeps it below that point. Close other GPU apps for 100% GPU, or
+  # drop this to 4096 (measured 10 GB, 100% GPU).
   # Clear any machine-wide OLLAMA_CONTEXT_LENGTH too (see 12GB.md),
   # because Ollama would otherwise request that value instead and push
   # more of the model into CPU offload.
@@ -38,7 +38,7 @@ models:
   - name: DeepSeek-Coder-V2 16B
     provider: ollama
     model: deepseek-coder-v2:16b
-    contextLength: 8192
+    contextLength: 6144
     autocompleteOptions:
       # Continue's default budget is 1024 prompt tokens; raising it makes the
       # larger window actually useful. Keep it well under contextLength.
@@ -47,12 +47,14 @@ models:
       - autocomplete # tab completion; needs native FIM
 
   # ---------------------------------------------------------
-  # CHAT / EDIT / APPLY MODEL: MiMo 2.6 9B
-  # (MiMo-V2.6-Distill-Qwen-9B by Xiaomi MiMo; qwen35 architecture,
-  # 9.0B params, Q4_K_M, ~6.6 GB, 262144 native context, tool use,
-  # thinking and vision). Handles the conversational and code-transform
-  # roles.
-  #
+  # CHAT / EDIT / APPLY MODEL: Ornith 1.5 35B
+  # (qwen35 architecture, ~35.5B total / ~3B active MoE, Q4_K_M,
+  # 262k context, tool use, thinking and vision).
+  # Handles the conversational and code-transform roles. It replaced
+  # the prior 9B Ornith 1.5 (superseded, no longer pulled locally). MoE:
+  # only ~3B params are active at any moment, so that active footprint
+  # fits comfortably in the 12 GB RTX 5070 VRAM; it is the ~22 GB total
+  # (all expert weights on disk) that never all fits resident.
   # It cannot serve autocomplete: its Ollama Modelfile template is a
   # bare "{{ .Prompt }}" with no .Suffix, so Continue would fall back
   # to sending a raw "<|fim_prefix|>...<|fim_middle|>" prompt, which
@@ -61,15 +63,16 @@ models:
   # still win; move those two roles back to it if its edits feel
   # stronger. That is a preference call - neither model is measurably
   # better at edits from here.
-  # contextLength 65536: it does not cap the weights, but it does size
-  # the KV cache; measured 7.7 GB loaded and 100% GPU at 65536, so long
-  # chats/threads/diffs land in one request without offloading. The
-  # autocomplete model STAYS at 8192 so it never thrashes during tab
-  # completion.
+  # contextLength 65536 (matches the OLLAMA_CONTEXT_LENGTH=65536 env
+  # default): it does not cap the 3B active weights (resident), but
+  # it does size the KV cache, so 65536 tokens costs ~0.4 GB - small
+  # and resident, and lets long chats/threads/diffs land in one
+  # request without offloading. The autocomplete model STAYS at 6144 so
+  # it never thrashes during tab completion.
   # ---------------------------------------------------------
-  - name: MiMo 2.6 9B
+  - name: Ornith 1.5 35B
     provider: ollama
-    model: mimo-v2.6:9b
+    model: ornith-1.5:35b
     contextLength: 65536
     roles:
       - chat
