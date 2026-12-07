@@ -47,7 +47,7 @@ There is nothing to spend on local models, so use them as long as they are good 
 
 > Cloud usage is metered: every request draws on purchased credits, so the one reason to reach for the heavy models is when you genuinely need their capability, not to be economical. Spend the cheap general-purpose options (`gpt-oss:20b-cloud`, `gemma4:cloud`) and `beam:cloud` first, and reserve `nemotron-3-ultra:cloud` (output $3.00/1M) for the tasks that actually need that much. (`glm-5.3-flash:cloud` costs more than the general-purpose options, so reach for it for its 1 M context, not to save money.)
 
-3. **DeepSeek for hard reasoning.** When a problem needs stronger reasoning than the local model offers and you want the best price/performance — DeepSeek V4 Pro (and its cheaper off-peak Flash version). Note: off-peak hours vary between BYOK providers like DeepSeek/Mistral and Ollama cloud models; check each provider's documentation for exact timing.
+3. **DeepSeek for hard reasoning.** When a problem needs stronger reasoning than the local model offers and you want the best price/performance — DeepSeek V4 Pro (and its cheaper Flash version). Note: off-peak hours vary between BYOK providers like DeepSeek/Mistral and Ollama cloud models; check each provider's documentation for exact timing.
 
 4. **ClinePass only for heavy usage.** It is a flat 9.99 US$/month, gives 2–5× the usage of standard rates, and its limits (5-hour rolling window, weekly, monthly) only bite under sustained high volume. For light use, free + pay-per-use is almost always cheaper; hold it as the tier you activate when you are doing long, quota-heavy runs and the quota window, not the pay-per-token, is what you care about.
 
