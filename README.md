@@ -14,6 +14,8 @@
 - [Cloud Models and BYOK](#cloud-models-and-byok)
 - [Embeddings / codebase awareness](#embeddings--codebase-awareness)
 - [Refreshing the config schema after a Continue upgrade](#refreshing-the-config-schema-after-a-continue-upgrade)
+- [System upgrades](#system-upgrades)
+- [Hardware upgrade economics](#hardware-upgrade-economics)
 - [Troubleshooting](#troubleshooting)
 - [Daily workflow](#daily-workflow)
 - [FAQ](#faq)
@@ -275,11 +277,13 @@ for them for speed, large context or multimodal input, not to avoid paying. To i
 in your terminal:
 
 ```powershell
+ollama run beam:cloud
+ollama run clef:cloud
+ollama run ergo:cloud
 ollama run gemma4:cloud
 ollama run glm-5.3-flash:cloud
 ollama run gpt-oss:20b-cloud
 ollama run gpt-oss:120b-cloud
-ollama run nemotron-3-nano:30b-cloud
 ollama run nemotron-3-super:cloud
 ollama run nemotron-3-ultra:cloud
 ```
@@ -288,11 +292,13 @@ After running, the model will be available for selection in Cline (Provider: `Ol
 
 | Model ID | Context Window | Best For | Cost (per 1M tokens) | How to Call |
 | --- | --- | --- | --- | --- |
-| `gemma4:cloud` (or `gemma3:cloud`) | 128K | General-purpose chat, multimodal (text + images), summarization, reasoning. Good default for everyday coding questions. | Input: $0.14<br>Cached: $0.05<br>Output: $0.40 | `ollama run gemma4:cloud` |
+| `gemma4:cloud` (or `gemma3:cloud`) | 256K | General-purpose chat, multimodal (text + images), summarization, reasoning. Good default for everyday coding questions. | Input: $0.14<br>Cached: $0.05<br>Output: $0.40 | `ollama run gemma4:cloud` |
+| `beam:cloud` | 1M | Agentic tool use, coding and general reasoning, with an emphasis on token-efficient usage — a cost-effective option for long agentic sessions. | Input: $0.125<br>Cached: $0.015<br>Output: $0.40 | `ollama run beam:cloud` |
+| `clef:cloud` | 64K | Multimodal agentic model by Cloudflare (27B). Handles text, images and schema-to-decision workflows well, useful where agents act on screenshots or structured inputs. | Input: $0.24 | `ollama run clef:cloud` |
+| `ergo:cloud` | 1M | Amazon's frontier open-weights model aimed at software engineering and agentic workflows; higher quality but pricier at $1.10 input. | Input: $1.10<br>Cached: $0.033<br>Output: $3.30 | `ollama run ergo:cloud` |
 | `glm-5.3-flash:cloud` | 1M | Cheap, fast — planning, chat, small edits; 18B active MoE, natively multimodal. The off-card fallback for the local `ornith-1.5:35b` when you'd rather not load another model. | Input: $0.15<br>Cached: $0.03<br>Output: $0.50 | `ollama run glm-5.3-flash:cloud` |
 | `gpt-oss:20b-cloud` | 128K | Agentic tasks, function calling, web browsing, python tool calls, structured outputs. Lower latency, good for specialized/local use-cases. Configurable reasoning effort (low/medium/high). | Input: $0.07<br>Cached: $0.035<br>Output: $0.30 | `ollama run gpt-oss:20b-cloud` |
 | `gpt-oss:120b-cloud` | 128K | Complex reasoning, agentic workflows, higher quality outputs. Full chain-of-thought access for debugging. Apache 2.0 license. | Input: $0.15<br>Cached: $0.014<br>Output: $0.60 | `ollama run gpt-oss:120b-cloud` |
-| `nemotron-3-nano:30b-cloud` | 1M | Efficient agentic tasks, long-context reasoning + non-reasoning unified model. Hybrid MoE (3.5B active / 30B total). Good for coding agents, IT automation. | Input: $0.06<br>Output: $0.24 | `ollama run nemotron-3-nano:30b-cloud` |
 | `nemotron-3-super:cloud` | 256K | Complex multi-agent applications, collaborative agents, high-volume workloads (e.g., IT ticket automation). 12B active / 120B total MoE. Strong on SWE-Bench, LiveCodeBench. | Input: $0.015<br>Cached: $0.015<br>Output: $0.60 | `ollama run nemotron-3-super:cloud` |
 | `nemotron-3-ultra:cloud` | 256K (1M effective) | Long-running agent workflows, deep research, complex enterprise workflows across hundreds of steps. 55B active / 550B total. Best for agent orchestration, coding agents. | Input: $0.10<br>Cached: $0.10<br>Output: $3.00 | `ollama run nemotron-3-ultra:cloud` |
 
@@ -351,6 +357,28 @@ Copy-Item "$env:USERPROFILE\.vscode\extensions\continue.continue-*\config-yaml-s
 ```
 
 That gives you IntelliSense and validation of `roles:` / `contextLength:` inside VS Code.
+
+## System upgrades
+
+The setup spans Ollama, the Continue extension and Cline (a VS Code extension). After an upgrade of any of them:
+
+- **Ollama** — upgrade through the official channel, then re-check the pulled models with `ollama list`. Models already pulled stay.
+- **Continue** — after upgrading, refresh the schema copy (see [Refreshing the config schema after a Continue upgrade](#refreshing-the-config-schema-after-a-continue-upgrade)) and, if the shipped `config.yaml` changed, copy the updated one to `%USERPROFILE%\.continue\config.yaml`.
+- **Cline** — after upgrading, re-check the provider / Model ID wiring (Base URL `http://localhost:11434`) and the settings under `%USERPROFILE%\.cline\data\`.
+- **VS Code** — reload the window after any extension change.
+
+If an upgrade changed a model's roles, context lengths or context, adjust `continue/config.yaml` and the hardware profile (`12GB.md` / `8GB.md`) accordingly.
+
+## Hardware upgrade economics
+
+The reference machine is the 12 GB RTX 5070 profile. Swapping hardware is a straight exchange:
+
+- RAM swap: 2x16→2x32 DDR5 = 1,500 €
+- GPU swap: RTX 5070→RTX 5070 Ti = 1,500 €
+
+Together the GPU swap adds **+4 GB VRAM** and makes the VRAM run **~25% faster**. Even with 16 GB VRAM and 64 GB system RAM, a 22 GB model would not fit completely into VRAM — there would still be CPU offload, just less.
+
+`qwen4:35b-a3b` vs ~30 years of ClinePass: the model route needs the upgraded machine and pulls. ClinePass is ~9.99 $/month, with a discount for a whole year — ~100 €/y ⇒ ~3,000 € for ~30 years with way superior models, the same as the RAM + GPU swaps (3,000 €) — but would not give the same local, private setup.
 
 ## Troubleshooting
 

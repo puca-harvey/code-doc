@@ -115,4 +115,5 @@ Keep **Use Compact Prompt** enabled. On a card this size, context growth is the 
 ## Related
 
 - [`12GB.md`](12GB.md) — the same setup with a card that fits the larger models.
+- [Hardware upgrade economics](README.md#hardware-upgrade-economics)
 - [`README.md`](README.md) — the general, hardware-independent setup.
